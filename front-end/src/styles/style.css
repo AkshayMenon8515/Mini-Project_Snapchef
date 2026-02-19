@@ -1,0 +1,75 @@
+body {
+  margin: 0;
+  font-family: "Segoe UI", sans-serif;
+  background: #fff;
+  color: #222;
+}
+
+.page {
+  text-align: center;
+}
+
+/* Navbar */
+.nav {
+  display: flex;
+  justify-content: space-between;
+  padding: 20px 40px;
+}
+
+.logo {
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.nav-right {
+  font-size: 14px;
+  color: #777;
+}
+
+/* Hero */
+.hero h1 {
+  font-size: 42px;
+  margin-top: 40px;
+}
+
+.hero h1 span {
+  color: #3a7f6b;
+}
+
+.hero p {
+  max-width: 600px;
+  margin: 20px auto;
+  color: #666;
+}
+
+.hero-image {
+  width: 600px;
+  max-width: 90%;
+  border-radius: 14px;
+  margin-top: 30px;
+}
+
+/* Upload box */
+.upload-box {
+  margin: 50px auto;
+  width: 420px;
+  max-width: 90%;
+  border: 2px dashed #ddd;
+  padding: 40px 20px;
+  border-radius: 14px;
+}
+
+.upload-icon {
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.upload-box button {
+  margin-top: 15px;
+  padding: 10px 20px;
+  border: none;
+  background: #3a7f6b;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+}

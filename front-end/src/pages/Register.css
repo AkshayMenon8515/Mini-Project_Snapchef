@@ -1,0 +1,189 @@
+/* Register Page - Matching SnapChef Theme */
+.register-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+    font-family: 'Poppins', sans-serif;
+  }
+  
+  .register-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+  
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  
+  .register-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  /* White card - matching Login and Landing pages */
+  .register-card {
+    background: white;
+    border-radius: 20px;
+    padding: 50px 40px;
+    width: 100%;
+    max-width: 450px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+    animation: slideUp 0.5s ease;
+  }
+  
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  /* Typography - matching Login page */
+  .register-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    color: #2c3e50;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  
+  .register-subtitle {
+    color: #5d6d7e;
+    font-size: 1rem;
+    text-align: center;
+    margin-bottom: 35px;
+  }
+  
+  /* Form styles */
+  .register-form {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+  }
+  
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .form-group label {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #2c3e50;
+  }
+  
+  .form-group input {
+    padding: 14px 18px;
+    border: 2px solid #e1e8ed;
+    border-radius: 12px;
+    font-size: 1rem;
+    transition: all 0.3s;
+    background: #f8fafc;
+    font-family: 'Poppins', sans-serif;
+  }
+  
+  .form-group input:focus {
+    outline: none;
+    border-color: #e74c3c;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+  }
+  
+  .form-group input::placeholder {
+    color: #a0aec0;
+    font-size: 0.95rem;
+  }
+  
+  /* Register button - SnapChef red */
+  .register-button {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    color: white;
+    border: none;
+    padding: 16px;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.3s;
+    margin-top: 10px;
+    font-family: 'Poppins', sans-serif;
+    box-shadow: 0 4px 15px rgba(231, 76, 60, 0.2);
+  }
+  
+  .register-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(231, 76, 60, 0.3);
+  }
+  
+  .button-arrow {
+    font-size: 1.2rem;
+    transition: transform 0.3s;
+  }
+  
+  .register-button:hover .button-arrow {
+    transform: translateX(5px);
+  }
+  
+  /* Login text */
+  .login-text {
+    text-align: center;
+    color: #5d6d7e;
+    font-size: 0.95rem;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 2px solid #f1f8ff;
+  }
+  
+  .login-text a {
+    color: #e74c3c;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s;
+  }
+  
+  .login-text a:hover {
+    color: #c0392b;
+    text-decoration: underline;
+  }
+  
+  /* Footer - matching all pages */
+  .footer {
+    background-color: #2c3e50;
+    color: #ecf0f1;
+    text-align: center;
+    padding: 25px 20px;
+    margin-top: auto;
+  }
+  
+  /* Responsive */
+  @media (max-width: 768px) {
+    .register-card {
+      padding: 40px 30px;
+    }
+    
+    .register-title {
+      font-size: 2rem;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .register-card {
+      padding: 30px 20px;
+    }
+  }
