@@ -73,17 +73,31 @@ app.post("/api/auth/register", async (req, res) => {
       return res.status(400).json({ message: "All fields required" });
     }
 
+    // Normalize email
     email = email.toLowerCase();
 
+    // Email validation (Gmail + Yahoo only)
     const allowedEmailRegex = /^[a-z0-9._%+-]+@(gmail|yahoo)\.com$/;
 
     if (!allowedEmailRegex.test(email)) {
       return res.status(400).json({
-        message: "Only Gmail or Yahoo addresses allowed"
+        message: "Only Gmail or Yahoo addresses allowed",
+      });
+    }
+
+    // 🔐 Strong Password Validation (NO MAX LIMIT)
+    const strongPasswordRegex =
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
+
+    if (!strongPasswordRegex.test(password)) {
+      return res.status(400).json({
+        message:
+          "Password must be at least 8 characters and include uppercase, lowercase, number and special character",
       });
     }
 
     const existingUser = await User.findOne({ email });
+
     if (existingUser) {
       return res.status(400).json({ message: "User already exists" });
     }
@@ -103,14 +117,13 @@ app.post("/api/auth/register", async (req, res) => {
     );
 
     res.status(201).json({
-      message: "User registered",
+      message: "User registered successfully",
       token,
       user: {
         name: user.name,
-        email: user.email
-      }
+        email: user.email,
+      },
     });
-
   } catch (error) {
     console.error("Register Error:", error);
     res.status(500).json({ message: "Server error" });
@@ -125,11 +138,13 @@ app.post("/api/auth/login", async (req, res) => {
     email = email.toLowerCase();
 
     const user = await User.findOne({ email });
+
     if (!user) {
       return res.status(400).json({ message: "Invalid credentials" });
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
+
     if (!isMatch) {
       return res.status(400).json({ message: "Invalid credentials" });
     }
@@ -145,17 +160,16 @@ app.post("/api/auth/login", async (req, res) => {
       token,
       user: {
         name: user.name,
-        email: user.email
-      }
+        email: user.email,
+      },
     });
-
   } catch (error) {
     console.error("Login Error:", error);
     res.status(500).json({ message: "Server error" });
   }
 });
 
-// ===== Protected Route =====
+// ===== Protected Route Example =====
 app.get("/api/profile", protect, (req, res) => {
   res.json({
     message: "Protected route accessed",
@@ -163,20 +177,16 @@ app.get("/api/profile", protect, (req, res) => {
   });
 });
 
-
-// =====================================================
-// ✅ NEW DEMO RECIPE ROUTE (No HF, 50% Demo Version)
-// =====================================================
-
+// ===== Generate Recipe (Demo Version) =====
 app.post("/api/generate-recipe", (req, res) => {
   const { ingredients } = req.body;
 
-  if (!ingredients || !Array.isArray(ingredients)) {
-    return res.status(400).json({ message: "Ingredients array required" });
+  if (!ingredients || ingredients.length === 0) {
+    return res.status(400).json({ message: "No ingredients provided" });
   }
 
-  const recipeText = `
-🍳 Demo Recipe
+  const recipe = `
+🍽 Demo Recipe
 
 Ingredients used:
 ${ingredients.join(", ")}
@@ -184,13 +194,12 @@ ${ingredients.join(", ")}
 Steps:
 1. Heat oil in a pan.
 2. Add ${ingredients.join(", ")}.
-3. Cook for 10–15 minutes.
-4. Serve hot and enjoy.
-`;
+3. Cook for 10-15 minutes.
+4. Serve hot and enjoy!
+  `;
 
-  res.json({ recipe: recipeText });
+  res.json({ recipe });
 });
-
 
 // ===== Server Start =====
 const PORT = process.env.PORT || 5000;

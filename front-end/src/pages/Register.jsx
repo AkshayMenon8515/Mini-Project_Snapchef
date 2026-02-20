@@ -14,23 +14,48 @@ const Register = () => {
   });
 
   const [errorMessage, setErrorMessage] = useState('');
+  const [strength, setStrength] = useState(0);
+
+  // 🔐 Strong password check (NO MAX LIMIT)
+  const checkStrength = (value) => {
+    let score = 0;
+
+    if (value.length >= 8) score++;
+    if (/[A-Z]/.test(value)) score++;
+    if (/[a-z]/.test(value)) score++;
+    if (/\d/.test(value)) score++;
+    if (/[@$!%*?&]/.test(value)) score++;
+
+    setStrength(score);
+  };
 
   const handleChange = (e) => {
+    const { name, value } = e.target;
+
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      [name]: value
     });
+
+    if (name === "password") {
+      checkStrength(value);
+    }
+
     setErrorMessage('');
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Gmail + Yahoo validation (frontend level)
     const allowedEmailRegex = /^[a-zA-Z0-9._%+-]+@(gmail|yahoo)\.com$/;
 
     if (!allowedEmailRegex.test(formData.email)) {
       setErrorMessage("Only Gmail or Yahoo addresses allowed");
+      return;
+    }
+
+    if (strength < 5) {
+      setErrorMessage("Password must be at least 8 characters and include uppercase, lowercase, number and special character");
       return;
     }
 
@@ -40,13 +65,9 @@ const Register = () => {
         formData
       );
 
-      // ✅ Store token from backend
       localStorage.setItem("token", response.data.token);
-
-      // ✅ Store username from backend response (corrected)
       localStorage.setItem("username", response.data.user.name);
 
-      // Redirect to Landing page
       navigate("/");
 
     } catch (error) {
@@ -59,7 +80,7 @@ const Register = () => {
   return (
     <div className="register-page">
       <Header />
-      
+
       <main className="register-main">
         <div className="container">
           <div className="register-wrapper">
@@ -106,11 +127,21 @@ const Register = () => {
                     type="password"
                     id="password"
                     name="password"
-                    placeholder="********"
+                    placeholder="Min 8 chars, include upper, lower, number & special"
                     value={formData.password}
                     onChange={handleChange}
                     required
                   />
+
+                  <div className="strength-bar-container">
+                    <div className={`strength-bar strength-${strength}`}></div>
+                  </div>
+
+                  <p className="strength-text">
+                    {strength <= 2 && "Weak Password"}
+                    {(strength === 3 || strength === 4) && "Medium Password"}
+                    {strength === 5 && "Strong Password"}
+                  </p>
                 </div>
 
                 {errorMessage && (
@@ -119,7 +150,11 @@ const Register = () => {
                   </div>
                 )}
 
-                <button type="submit" className="register-button">
+                <button
+                  type="submit"
+                  className="register-button"
+                  disabled={strength < 5}
+                >
                   Create Account <span className="button-arrow">→</span>
                 </button>
 
