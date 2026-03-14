@@ -1,11 +1,11 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import Landing from './pages/Landing';
-import HowItWorks from './pages/HowItWorks';
 import About from './pages/About';
 import Recipes from './pages/Recipes';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import GenerateRecipe from "./pages/GenerateRecipe";
 import './App.css';
 
 /* 🔹 Dynamic Title Component */
@@ -50,12 +50,12 @@ function App() {
 
       <Routes>
         <Route path="/" element={<Landing />} />
-        <Route path="/how-it-works" element={<HowItWorks />} />
         <Route path="/about" element={<About />} />
         <Route path="/recipes" element={<Recipes />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<div>Forgot Password (Coming Soon)</div>} />
+        <Route path="/generate" element={<GenerateRecipe />} />
       </Routes>
     </Router>
   );

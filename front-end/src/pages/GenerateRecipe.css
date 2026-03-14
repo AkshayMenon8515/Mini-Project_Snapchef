@@ -1,0 +1,203 @@
+/* Generate Recipe Page */
+
+.App {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Background */
+
+.main-content {
+  flex: 1;
+  background: url("/images/snapchef-background.jpg") center/cover no-repeat;
+  position: relative;
+}
+
+/* Dark overlay */
+
+.main-content::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  z-index: 0;
+}
+
+.main-content > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Container */
+
+.container {
+  position: relative;
+  min-height: 100vh;
+  padding-bottom: 120px;
+}
+
+/* Upload wrapper — THIS controls position */
+
+.upload-wrapper {
+  margin-top: 80px;
+}
+
+
+/* ============================= */
+/* Upload Card */
+/* ============================= */
+
+.upload-card {
+  width: 560px;               /* bigger box */
+  background: #f4f4f4;
+  border-radius: 18px;
+
+  padding: 55px 45px;         /* more spacing */
+
+  box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+  text-align: center;
+
+  border: 2px dashed #d6d6d6;
+}
+
+
+/* Upload Icon */
+
+.upload-icon {
+  font-size: 44px;
+  color: #7f8c8d;
+  margin-bottom: 20px;
+}
+
+
+/* Title */
+
+.upload-title {
+  font-size: 26px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 10px;
+}
+
+
+/* Sub text */
+
+.upload-subtitle {
+  font-size: 15px;
+  color: #7f8c8d;
+  margin-bottom: 5px;
+}
+
+.upload-support {
+  font-size: 13px;
+  color: #a0a0a0;
+  margin-bottom: 25px;
+}
+
+
+/* Ingredient input */
+
+.ingredients-input {
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 25px;
+  border: 1px solid #dcdcdc;
+  outline: none;
+  font-size: 16px;
+  margin-bottom: 20px;
+}
+
+.ingredients-input:focus {
+  border-color: #ff6b4a;
+}
+
+
+/* Quick tags */
+
+.quick-tags {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+
+/* Tag buttons */
+
+.quick-tags button {
+  border: 1px solid #ff6b4a;
+  background: transparent;
+  color: #ff6b4a;
+  padding: 8px 18px;
+  border-radius: 20px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.quick-tags button:hover {
+  background: #ff6b4a;
+  color: white;
+}
+
+
+/* Drag hover */
+
+.upload-card:hover {
+  border-color: #ff6b4a;
+}
+
+
+/* Error message */
+
+.error-message {
+  background-color: #ffe6e6;
+  color: #cc0000;
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 20px;
+  max-width: 600px;
+  text-align: center;
+}
+
+/* ============================= */
+/* Footer */
+/* ============================= */
+
+.footer {
+  background: #0e0e0e;
+  color: #ecf0f1;
+  text-align: center;
+  padding: 30px 20px;
+  margin-top: auto;
+}
+
+.footer p {
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+.footer-note {
+  font-size: 13px;
+  color: #95a5a6;
+}
+
+
+/* Responsive */
+
+@media (max-width: 768px) {
+
+  .upload-wrapper {
+    position: relative;
+    left: 0;
+    margin: 120px auto;
+    display: flex;
+    justify-content: center;
+  }
+
+  .upload-card {
+    width: 100%;
+    max-width: 420px;
+  }
+
+}

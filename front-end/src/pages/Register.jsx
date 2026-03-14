@@ -1,22 +1,22 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import Header from '../components/Header';
-import './Register.css';
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
+import Header from "../components/Header";
+import "./Register.css";
 
 const Register = () => {
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
-    displayName: '',
-    email: '',
-    password: ''
+    name: "",
+    username: "",
+    password: "",
   });
 
-  const [errorMessage, setErrorMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState("");
   const [strength, setStrength] = useState(0);
 
-  // 🔐 Strong password check (NO MAX LIMIT)
+  // 🔐 Strong password check
   const checkStrength = (value) => {
     let score = 0;
 
@@ -34,28 +34,23 @@ const Register = () => {
 
     setFormData({
       ...formData,
-      [name]: value
+      [name]: value,
     });
 
     if (name === "password") {
       checkStrength(value);
     }
 
-    setErrorMessage('');
+    setErrorMessage("");
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const allowedEmailRegex = /^[a-zA-Z0-9._%+-]+@(gmail|yahoo)\.com$/;
-
-    if (!allowedEmailRegex.test(formData.email)) {
-      setErrorMessage("Only Gmail or Yahoo addresses allowed");
-      return;
-    }
-
     if (strength < 5) {
-      setErrorMessage("Password must be at least 8 characters and include uppercase, lowercase, number and special character");
+      setErrorMessage(
+        "Password must be 8+ chars with uppercase, lowercase, number & special character"
+      );
       return;
     }
 
@@ -66,10 +61,9 @@ const Register = () => {
       );
 
       localStorage.setItem("token", response.data.token);
-      localStorage.setItem("username", response.data.user.name);
+      localStorage.setItem("username", response.data.user.username);
 
       navigate("/");
-
     } catch (error) {
       setErrorMessage(
         error.response?.data?.message || "Registration failed"
@@ -92,35 +86,35 @@ const Register = () => {
 
               <form onSubmit={handleSubmit} className="register-form">
 
+                {/* NAME */}
                 <div className="form-group">
-                  <label htmlFor="displayName">Display Name</label>
+                  <label htmlFor="name">Full Name</label>
                   <input
                     type="text"
-                    id="displayName"
-                    name="displayName"
-                    placeholder="Your name"
-                    value={formData.displayName}
+                    id="name"
+                    name="name"
+                    placeholder="Your full name"
+                    value={formData.name}
                     onChange={handleChange}
                     required
                   />
                 </div>
 
+                {/* USERNAME */}
                 <div className="form-group">
-                  <label htmlFor="email">Email</label>
+                  <label htmlFor="username">Username</label>
                   <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    placeholder="you@gmail.com"
-                    value={formData.email}
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Choose a username"
+                    value={formData.username}
                     onChange={handleChange}
                     required
                   />
-                  <small style={{ color: "gray" }}>
-                    Only Gmail or Yahoo emails allowed
-                  </small>
                 </div>
 
+                {/* PASSWORD */}
                 <div className="form-group">
                   <label htmlFor="password">Password</label>
                   <input
@@ -155,7 +149,7 @@ const Register = () => {
                   className="register-button"
                   disabled={strength < 5}
                 >
-                  Create Account <span className="button-arrow">→</span>
+                  Create Account →
                 </button>
 
                 <p className="login-text">

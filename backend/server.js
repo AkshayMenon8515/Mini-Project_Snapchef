@@ -1,29 +1,36 @@
 require("dotenv").config();
 
-// ===== DNS FIX =====
+// ================= DNS FIX =================
 const dns = require("dns");
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 dns.setDefaultResultOrder("ipv4first");
 
-// ===== Imports =====
+// ================= IMPORTS =================
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const OpenAI = require("openai");
 
-// ===== App Setup =====
+// ================= GROQ SETUP =================
+const groq = new OpenAI({
+  apiKey: process.env.GROQ_API_KEY,
+  baseURL: "https://api.groq.com/openai/v1",
+});
+
+// ================= APP SETUP =================
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-// ===== Request Logger =====
+// ================= LOGGER =================
 app.use((req, res, next) => {
   console.log(`${req.method} ${req.url}`);
   next();
 });
 
-// ===== Database Connection =====
+// ================= DATABASE =================
 mongoose
   .connect(process.env.MONGODB_URI)
   .then(() => console.log("✅ MongoDB Connected"))
@@ -32,11 +39,11 @@ mongoose
     process.exit(1);
   });
 
-// ===== User Schema =====
+// ================= USER MODEL (USERNAME BASED) =================
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true },
-    email: { type: String, required: true, unique: true },
+    username: { type: String, required: true, unique: true },
     password: { type: String, required: true },
   },
   { timestamps: true }
@@ -44,69 +51,180 @@ const userSchema = new mongoose.Schema(
 
 const User = mongoose.model("User", userSchema);
 
-// ===== JWT Middleware =====
+// ================= JWT MIDDLEWARE =================
 const protect = async (req, res, next) => {
-  let token;
-
   if (req.headers.authorization?.startsWith("Bearer")) {
     try {
-      token = req.headers.authorization.split(" ")[1];
-
+      const token = req.headers.authorization.split(" ")[1];
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       req.user = await User.findById(decoded.id).select("-password");
-
       return next();
-    } catch (error) {
+    } catch (err) {
+      console.error("JWT Error:", err.message);
       return res.status(401).json({ message: "Not authorized" });
     }
   }
-
   return res.status(401).json({ message: "No token provided" });
 };
 
-// ===== Register Route =====
+////////////////////////////////////////////////////
+// 🔥 SUGGEST MEALS
+////////////////////////////////////////////////////
+app.post("/api/suggest-meals", protect, async (req, res) => {
+  const { ingredients, filter } = req.body;
+
+  if (!ingredients || !ingredients.length) {
+    return res.status(400).json({ message: "No ingredients provided" });
+  }
+
+  let constraint = "";
+
+  if (filter === "healthy")
+    constraint = "Make the meals healthy with minimal oil.";
+  if (filter === "quick")
+    constraint = "Meals must take under 20 minutes.";
+  if (filter === "onePan")
+    constraint = "Meals must use only one pan.";
+
+  const prompt = `
+Suggest exactly 3 creative meal names using:
+${ingredients.join(", ")}
+
+Constraint:
+${constraint}
+
+Return ONLY valid JSON array:
+["Meal 1", "Meal 2", "Meal 3"]
+
+No explanation.
+No markdown.
+`;
+
+  try {
+    const completion = await groq.chat.completions.create({
+      model: "llama-3.1-8b-instant",
+      messages: [{ role: "user", content: prompt }],
+      temperature: 0.85,
+      max_tokens: 400,
+    });
+
+    let text = completion.choices[0].message.content.trim();
+    text = text.replace(/```json/g, "").replace(/```/g, "").trim();
+
+    const jsonMatch = text.match(/\[[\s\S]*\]/);
+    if (!jsonMatch) {
+      return res.status(500).json({ message: "Invalid AI response" });
+    }
+
+    const suggestions = JSON.parse(jsonMatch[0]);
+    res.json(suggestions);
+
+  } catch (error) {
+    console.error("Suggest Meals Error:", error.message);
+    res.status(500).json({ message: "Failed to generate suggestions" });
+  }
+});
+
+////////////////////////////////////////////////////
+// 🔥 GENERATE DETAILED RECIPE
+////////////////////////////////////////////////////
+app.post("/api/generate-recipe", protect, async (req, res) => {
+  const { selectedMeal, ingredients, filter } = req.body;
+
+  if (!selectedMeal) {
+    return res.status(400).json({ message: "No meal selected" });
+  }
+
+  let constraint = "";
+
+  if (filter === "healthy")
+    constraint = "- Make it healthy using minimal oil.\n";
+  if (filter === "quick")
+    constraint = "- Total cooking time must be under 20 minutes.\n";
+  if (filter === "onePan")
+    constraint = "- Use only one pan.\n";
+
+  const prompt = `
+Create a VERY detailed, professional cooking recipe for:
+"${selectedMeal}"
+
+Main ingredients:
+${ingredients.join(", ")}
+
+Constraints:
+${constraint}
+
+REQUIREMENTS:
+- Minimum 10 detailed cooking steps
+- Each step must be descriptive
+- Include techniques and practical tips
+- Make it sound like a premium cooking blog recipe
+
+Return STRICTLY valid JSON only.
+No markdown.
+No explanations.
+
+Format:
+{
+  "title": "",
+  "prepTime": "",
+  "cookTime": "",
+  "servings": "",
+  "ingredients": [],
+  "instructions": [],
+  "tips": ""
+}
+`;
+
+  try {
+    const completion = await groq.chat.completions.create({
+      model: "llama-3.1-8b-instant",
+      messages: [{ role: "user", content: prompt }],
+      temperature: 0.85,
+      max_tokens: 1500,
+    });
+
+    let text = completion.choices[0].message.content.trim();
+    text = text.replace(/```json/g, "").replace(/```/g, "").trim();
+
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      return res.status(500).json({ message: "Invalid AI response" });
+    }
+
+    const recipe = JSON.parse(jsonMatch[0]);
+    res.json(recipe);
+
+  } catch (error) {
+    console.error("Generate Recipe Error:", error.message);
+    res.status(500).json({ message: "Recipe generation failed" });
+  }
+});
+
+////////////////////////////////////////////////////
+// 🔐 REGISTER (USERNAME BASED)
+////////////////////////////////////////////////////
 app.post("/api/auth/register", async (req, res) => {
   try {
-    let { displayName, email, password } = req.body;
+    const { name, username, password } = req.body;
 
-    if (!displayName || !email || !password) {
+    if (!name || !username || !password) {
       return res.status(400).json({ message: "All fields required" });
     }
 
-    // Normalize email
-    email = email.toLowerCase();
-
-    // Email validation (Gmail + Yahoo only)
-    const allowedEmailRegex = /^[a-z0-9._%+-]+@(gmail|yahoo)\.com$/;
-
-    if (!allowedEmailRegex.test(email)) {
-      return res.status(400).json({
-        message: "Only Gmail or Yahoo addresses allowed",
-      });
-    }
-
-    // 🔐 Strong Password Validation (NO MAX LIMIT)
-    const strongPasswordRegex =
-      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
-
-    if (!strongPasswordRegex.test(password)) {
-      return res.status(400).json({
-        message:
-          "Password must be at least 8 characters and include uppercase, lowercase, number and special character",
-      });
-    }
-
-    const existingUser = await User.findOne({ email });
+    const existingUser = await User.findOne({
+      username: username.toLowerCase(),
+    });
 
     if (existingUser) {
-      return res.status(400).json({ message: "User already exists" });
+      return res.status(400).json({ message: "Username already taken" });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const user = await User.create({
-      name: displayName,
-      email,
+      name,
+      username: username.toLowerCase(),
       password: hashedPassword,
     });
 
@@ -117,27 +235,29 @@ app.post("/api/auth/register", async (req, res) => {
     );
 
     res.status(201).json({
-      message: "User registered successfully",
       token,
       user: {
         name: user.name,
-        email: user.email,
+        username: user.username,
       },
     });
+
   } catch (error) {
-    console.error("Register Error:", error);
-    res.status(500).json({ message: "Server error" });
+    console.error("Register Error:", error.message);
+    res.status(500).json({ message: "Registration failed" });
   }
 });
 
-// ===== Login Route =====
+////////////////////////////////////////////////////
+// 🔐 LOGIN (USERNAME BASED)
+////////////////////////////////////////////////////
 app.post("/api/auth/login", async (req, res) => {
   try {
-    let { email, password } = req.body;
+    const { username, password } = req.body;
 
-    email = email.toLowerCase();
-
-    const user = await User.findOne({ email });
+    const user = await User.findOne({
+      username: username.toLowerCase(),
+    });
 
     if (!user) {
       return res.status(400).json({ message: "Invalid credentials" });
@@ -156,52 +276,22 @@ app.post("/api/auth/login", async (req, res) => {
     );
 
     res.json({
-      message: "Login successful",
       token,
       user: {
         name: user.name,
-        email: user.email,
+        username: user.username,
       },
     });
+
   } catch (error) {
-    console.error("Login Error:", error);
-    res.status(500).json({ message: "Server error" });
+    console.error("Login Error:", error.message);
+    res.status(500).json({ message: "Login failed" });
   }
 });
 
-// ===== Protected Route Example =====
-app.get("/api/profile", protect, (req, res) => {
-  res.json({
-    message: "Protected route accessed",
-    user: req.user,
-  });
-});
-
-// ===== Generate Recipe (Demo Version) =====
-app.post("/api/generate-recipe", (req, res) => {
-  const { ingredients } = req.body;
-
-  if (!ingredients || ingredients.length === 0) {
-    return res.status(400).json({ message: "No ingredients provided" });
-  }
-
-  const recipe = `
-🍽 Demo Recipe
-
-Ingredients used:
-${ingredients.join(", ")}
-
-Steps:
-1. Heat oil in a pan.
-2. Add ${ingredients.join(", ")}.
-3. Cook for 10-15 minutes.
-4. Serve hot and enjoy!
-  `;
-
-  res.json({ recipe });
-});
-
-// ===== Server Start =====
+////////////////////////////////////////////////////
+// START SERVER
+////////////////////////////////////////////////////
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {

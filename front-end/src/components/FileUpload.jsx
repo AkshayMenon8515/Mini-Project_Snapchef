@@ -1,62 +1,161 @@
-import React, { useCallback, useState } from 'react';
-import { useDropzone } from 'react-dropzone';
-import './FileUpload.css';
-import { FiUploadCloud, FiX } from 'react-icons/fi';
-import axios from 'axios';
+import React, { useCallback, useState } from "react";
+import { useDropzone } from "react-dropzone";
+import "./FileUpload.css";
+import { FiUploadCloud, FiX } from "react-icons/fi";
+import axios from "axios";
 
 const FileUpload = ({ onFileSelect, uploadedImage, onReset }) => {
-  const [dragActive, setDragActive] = useState(false);
   const [ingredientsInput, setIngredientsInput] = useState("");
-  const [recipe, setRecipe] = useState("");
+  const [selectedFilter, setSelectedFilter] = useState(null);
+  const [suggestions, setSuggestions] = useState([]);
+  const [recipe, setRecipe] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const onDrop = useCallback((acceptedFiles) => {
-    const file = acceptedFiles[0];
-    if (file && file.type.startsWith('image/')) {
-      onFileSelect(file);
-      setDragActive(false);
-    }
-  }, [onFileSelect]);
+  const token = localStorage.getItem("token");
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop,
-    accept: {
-      'image/*': ['.jpeg', '.jpg', '.png', '.gif', '.webp']
+  const onDrop = useCallback(
+    (acceptedFiles) => {
+      const file = acceptedFiles[0];
+      if (file && file.type.startsWith("image/")) {
+        onFileSelect(file);
+      }
     },
-    multiple: false
+    [onFileSelect]
+  );
+
+  const { getRootProps, getInputProps } = useDropzone({
+    onDrop,
+    accept: { "image/*": [] },
+    multiple: false,
   });
 
-  const handleGenerate = async () => {
-    if (!ingredientsInput.trim()) return;
+  const ingredientsArray = ingredientsInput
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
 
+  //////////////////////////////////////////////////
+  // 🔥 HANDLE FILTER CLICK (GET 3 SUGGESTIONS)
+  //////////////////////////////////////////////////
+  const handleFilterClick = async (filterType) => {
+    if (!ingredientsArray.length) {
+      alert("Please enter ingredients first");
+      return;
+    }
+
+    if (!token) {
+      alert("Please login first");
+      return;
+    }
+
+    setSelectedFilter(filterType);
     setLoading(true);
-    setRecipe("");
-
-    const ingredientsArray = ingredientsInput
-      .split(",")
-      .map((item) => item.trim());
+    setRecipe(null);
+    setSuggestions([]);
 
     try {
       const res = await axios.post(
-        "http://localhost:5000/api/generate-recipe",
-        { ingredients: ingredientsArray }
+        "http://localhost:5000/api/suggest-meals",
+        {
+          ingredients: ingredientsArray,
+          filter: filterType,
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
       );
 
-      setRecipe(res.data.recipe);
+      setSuggestions(Array.isArray(res.data) ? res.data : []);
     } catch (error) {
-      setRecipe("Error generating recipe.");
+      console.error(error.response?.data || error.message);
+      alert("Failed to get suggestions");
     } finally {
       setLoading(false);
     }
   };
 
+  //////////////////////////////////////////////////
+  // 🔥 HANDLE MEAL SELECT (GENERATE FULL RECIPE)
+  //////////////////////////////////////////////////
+  const handleMealSelect = async (mealTitle) => {
+    if (!mealTitle) return;
+
+    setLoading(true);
+    setRecipe(null);
+
+    try {
+      const res = await axios.post(
+        "http://localhost:5000/api/generate-recipe",
+        {
+          selectedMeal: mealTitle,
+          ingredients: ingredientsArray,
+          filter: selectedFilter,
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      setRecipe(res.data);
+      setSuggestions([]);
+    } catch (error) {
+      console.error(error.response?.data || error.message);
+      alert("Failed to generate recipe");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  //////////////////////////////////////////////////
+  // 🧠 SAFE RENDER HELPERS
+  //////////////////////////////////////////////////
+
+  const renderIngredients = () => {
+    if (!Array.isArray(recipe?.ingredients)) return null;
+
+    return recipe.ingredients.map((item, i) => {
+      if (typeof item === "string") {
+        return <li key={i}>{item}</li>;
+      }
+
+      if (typeof item === "object" && item !== null) {
+        return (
+          <li key={i}>
+            {item.quantity ? item.quantity + " " : ""}
+            {item.unit ? item.unit + " " : ""}
+            {item.name || ""}
+          </li>
+        );
+      }
+
+      return null;
+    });
+  };
+
+  const renderInstructions = () => {
+    if (!Array.isArray(recipe?.instructions)) return null;
+
+    return recipe.instructions.map((step, i) => {
+      if (typeof step === "string") {
+        return <li key={i}>{step}</li>;
+      }
+
+      if (typeof step === "object" && step !== null) {
+        return <li key={i}>{Object.values(step).join(" ")}</li>;
+      }
+
+      return null;
+    });
+  };
+
+  //////////////////////////////////////////////////
+  // UI
+  //////////////////////////////////////////////////
+
   return (
     <div className="file-upload-container">
       {!uploadedImage ? (
-        <div
-          className={`upload-area ${dragActive || isDragActive ? 'drag-active' : ''}`}
-          {...getRootProps()}
-        >
+        <div className="upload-area" {...getRootProps()}>
           <input {...getInputProps()} />
 
           <div className="upload-icon">
@@ -65,40 +164,101 @@ const FileUpload = ({ onFileSelect, uploadedImage, onReset }) => {
 
           <h3 className="upload-title">Drop your photo here</h3>
           <p className="upload-subtitle">or click to browse files</p>
-          <p className="upload-formats">Supports: JPG, PNG, GIF, WEBP</p>
+          <p className="upload-formats">
+            Supports: JPG, PNG, GIF, WEBP
+          </p>
 
-          {/* ===== Typing Section (Safe Click Area) ===== */}
           <div
             className="typing-section"
             onClick={(e) => e.stopPropagation()}
           >
             <input
               type="text"
-              placeholder="Or type ingredients (e.g. rice, egg, tomato)"
+              placeholder="Enter ingredients (e.g. rice, egg, tomato)"
               value={ingredientsInput}
               onChange={(e) => setIngredientsInput(e.target.value)}
               className="typing-input"
             />
 
-            <button
-              className="generate-btn"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleGenerate();
-              }}
-              disabled={loading}
-            >
-              {loading ? "Generating..." : "Generate Recipe"}
-            </button>
+            <div className="filter-buttons">
+              <button
+                className={selectedFilter === "healthy" ? "active" : ""}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleFilterClick("healthy");
+                }}
+              >
+                Healthy
+              </button>
+
+              <button
+                className={selectedFilter === "quick" ? "active" : ""}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleFilterClick("quick");
+                }}
+              >
+                Quick
+              </button>
+
+              <button
+                className={selectedFilter === "onePan" ? "active" : ""}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleFilterClick("onePan");
+                }}
+              >
+                One Pan
+              </button>
+            </div>
           </div>
+
+          {loading && <div className="loading-text">Loading...</div>}
+
+          {suggestions.length > 0 && (
+            <div
+              className="suggestion-grid"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {suggestions.map((meal, index) => (
+                <div
+                  key={index}
+                  className="suggestion-card"
+                  onClick={() => handleMealSelect(meal)}
+                >
+                  {meal}
+                </div>
+              ))}
+            </div>
+          )}
 
           {recipe && (
             <div
               className="recipe-output"
               onClick={(e) => e.stopPropagation()}
             >
-              <h3>Generated Recipe:</h3>
-              <pre>{recipe}</pre>
+              <h3>{recipe.title}</h3>
+
+              <p><strong>Prep:</strong> {recipe.prepTime}</p>
+              <p><strong>Cook:</strong> {recipe.cookTime}</p>
+              <p><strong>Serves:</strong> {recipe.servings}</p>
+
+              <h4>Ingredients:</h4>
+              <ul>{renderIngredients()}</ul>
+
+              <h4>Instructions:</h4>
+              <ol>{renderInstructions()}</ol>
+
+              {recipe.tips && (
+                <>
+                  <h4>Tips:</h4>
+                  <p>
+                    {typeof recipe.tips === "string"
+                      ? recipe.tips
+                      : JSON.stringify(recipe.tips)}
+                  </p>
+                </>
+              )}
             </div>
           )}
         </div>
@@ -113,14 +273,7 @@ const FileUpload = ({ onFileSelect, uploadedImage, onReset }) => {
 
           <div className="image-preview">
             <img src={uploadedImage} alt="Uploaded ingredient" />
-            <div className="preview-overlay">
-              <p>Processing with AI...</p>
-            </div>
           </div>
-
-          <p className="preview-note">
-            Our AI is analyzing your ingredients to create a recipe
-          </p>
         </div>
       )}
     </div>
