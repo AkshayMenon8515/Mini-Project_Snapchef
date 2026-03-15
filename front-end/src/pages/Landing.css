@@ -4,73 +4,76 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-}
-
-/* Background image */
-
-.main-content {
+  }
+  
+  /* Background image */
+  
+  .main-content {
   flex: 1;
   background: url("/images/snapchef-background.jpg") center/cover no-repeat;
   position: relative;
-}
-
-/* Dark overlay for readability */
-
-.main-content::before {
+  }
+  
+  /* Dark overlay for readability */
+  
+  .main-content::before {
   content: "";
   position: absolute;
   inset: 0;
   background: rgba(0,0,0,0.55);
   z-index: 0;
-}
-
-.main-content > * {
+  }
+  
+  .main-content > * {
   position: relative;
   z-index: 1;
-}
-
-/* Container */
-
-.container {
+  }
+  
+  /* Container */
+  
+  .container {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 20px;
-}
-
-/* Landing container adjustment */
-
-.main-content .container{
+  }
+  
+  /* Landing container adjustment */
+  
+  .main-content .container{
   margin-left: 80px;
   margin-right: auto;
   padding-top: 150px;
-}
-
-/* Hero Section */
-
-.hero-section {
+  }
+  
+  /* Hero Section */
+  
+  .hero-section {
   max-width: 900px;
   text-align: left;
   margin-left: -120px;
-}
-
-/* Title */
-
-.hero-title {
+  
+  /* Pop-up animation */
+  animation: heroPopUp 0.8s ease-out;
+  }
+  
+  /* Title */
+  
+  .hero-title {
   font-family: 'Playfair Display', serif;
   font-size: 3.5rem;
   font-weight: 700;
   color: white;
   line-height: 1.2;
   margin-bottom: 20px;
-}
-
-.hero-highlight {
+  }
+  
+  .hero-highlight {
   color: #ff6b4a;
   position: relative;
   display: inline-block;
-}
-
-.hero-highlight::after {
+  }
+  
+  .hero-highlight::after {
   content: '';
   position: absolute;
   bottom: 5px;
@@ -79,85 +82,102 @@
   height: 8px;
   background-color: rgba(255,107,74,0.25);
   z-index: -1;
-}
-
-/* Subtitle */
-
-.hero-subtitle {
+  }
+  
+  /* Subtitle */
+  
+  .hero-subtitle {
   font-size: 1.3rem;
   color: #ecf0f1;
   line-height: 1.6;
   margin-bottom: 25px;
-}
-
-/* Generate Recipe Button (same style feel as sign-in button) */
-
-.generate-btn {
+  }
+  
+  /* Generate Recipe Button */
+  
+  .generate-btn {
   display: inline-block;
   margin-top: 10px;
   padding: 10px 24px;
-
+  
   background: linear-gradient(135deg,#ff6b4a,#e74c3c);
   color: white;
-
+  
   border: none;
   border-radius: 25px;
-
+  
   font-size: 1rem;
   font-weight: 600;
-
+  
   cursor: pointer;
   transition: all 0.3s ease;
-}
-
-.generate-btn:hover {
+  }
+  
+  .generate-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(231,76,60,0.4);
-}
-
-/* Footer */
-
-.footer {
+  }
+  
+  /* Footer */
+  
+  .footer {
   margin-top: auto;
   background-color: #111;
   color: #ecf0f1;
   text-align: center;
   padding: 25px 20px;
-}
-
-.footer-note {
+  }
+  
+  .footer-note {
   font-size: 0.9rem;
   color: #bdc3c7;
   margin-top: 8px;
-}
-
-/* Responsive */
-
-@media (max-width: 768px) {
-
-  .hero-title {
-    font-size: 2.5rem;
   }
-
+  
+  /* Hero Pop-up Animation */
+  
+  @keyframes heroPopUp {
+  
+  0% {
+  transform: translateY(60px);
+  opacity: 0;
+  }
+  
+  100% {
+  transform: translateY(0);
+  opacity: 1;
+  }
+  
+  }
+  
+  /* Responsive */
+  
+  @media (max-width: 768px) {
+  
+  .hero-title {
+  font-size: 2.5rem;
+  }
+  
   .hero-subtitle {
-    font-size: 1.1rem;
+  font-size: 1.1rem;
   }
-
+  
   .main-content .container{
-    margin-left: 20px;
-    padding-top: 140px;
+  margin-left: 20px;
+  padding-top: 140px;
   }
-
-}
-
-@media (max-width: 480px) {
-
+  
+  }
+  
+  @media (max-width: 480px) {
+  
   .hero-title {
-    font-size: 2rem;
+  font-size: 2rem;
   }
-
+  
   .container {
-    padding: 0 15px;
+  padding: 0 15px;
   }
-
-}
+  
+  }
+  

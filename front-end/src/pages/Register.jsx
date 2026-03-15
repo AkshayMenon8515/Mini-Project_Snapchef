@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import Header from "../components/Header";
+import { FiEye, FiEyeOff } from "react-icons/fi"; // 🔥 NEW: Import icons
 import "./Register.css";
 
 const Register = () => {
@@ -15,6 +16,9 @@ const Register = () => {
 
   const [errorMessage, setErrorMessage] = useState("");
   const [strength, setStrength] = useState(0);
+  
+  // 🔥 NEW: State to toggle password visibility
+  const [showPassword, setShowPassword] = useState(false);
 
   // 🔐 Strong password check
   const checkStrength = (value) => {
@@ -71,6 +75,11 @@ const Register = () => {
     }
   };
 
+  // 🔥 NEW: Toggle function
+  const togglePasswordVisibility = () => {
+    setShowPassword(!showPassword);
+  };
+
   return (
     <div className="register-page">
       <Header />
@@ -117,15 +126,27 @@ const Register = () => {
                 {/* PASSWORD */}
                 <div className="form-group">
                   <label htmlFor="password">Password</label>
-                  <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    placeholder="Min 8 chars, include upper, lower, number & special"
-                    value={formData.password}
-                    onChange={handleChange}
-                    required
-                  />
+                  {/* 🔥 NEW: Added wrapper div for positioning */}
+                  <div className="password-input-wrapper">
+                    <input
+                      type={showPassword ? "text" : "password"} // 🔥 NEW: Dynamic type
+                      id="password"
+                      name="password"
+                      placeholder="Min 8 chars, include upper, lower, number & special"
+                      value={formData.password}
+                      onChange={handleChange}
+                      required
+                    />
+                    {/* 🔥 NEW: Eye Icon Toggle */}
+                    <button 
+                      type="button" 
+                      className="password-toggle-btn"
+                      onClick={togglePasswordVisibility}
+                      aria-label="Toggle password visibility"
+                    >
+                      {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
+                    </button>
+                  </div>
 
                   <div className="strength-bar-container">
                     <div className={`strength-bar strength-${strength}`}></div>

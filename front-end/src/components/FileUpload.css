@@ -236,3 +236,37 @@
   height: 100%;
   object-fit: cover;
 }
+
+/* ========================================= */
+/* 🔥 NEW: SAVE RECIPE BUTTON */
+/* ========================================= */
+
+.save-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 35px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.save-recipe-btn {
+  background: linear-gradient(135deg, #ff5a3c, #ff7a3c);
+  color: white;
+  font-size: 1.05rem;
+  font-weight: 600;
+  padding: 12px 28px;
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(255, 90, 60, 0.3);
+}
+
+.save-recipe-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 90, 60, 0.4);
+}
+
+.save-recipe-btn:active {
+  transform: translateY(0);
+}
