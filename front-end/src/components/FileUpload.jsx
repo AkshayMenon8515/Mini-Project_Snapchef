@@ -110,9 +110,7 @@ const FileUpload = ({ onFileSelect, uploadedImage, onReset }) => {
     }
   };
 
-  //////////////////////////////////////////////////
-  // 🔥 HANDLE MEAL SELECT (GENERATE FULL RECIPE)
-  //////////////////////////////////////////////////
+  
   const handleMealSelect = async (mealTitle) => {
     if (!mealTitle) return;
 
@@ -142,9 +140,7 @@ const FileUpload = ({ onFileSelect, uploadedImage, onReset }) => {
     }
   };
 
-  //////////////////////////////////////////////////
-  // 🔥 NEW: HANDLE SAVE RECIPE
-  //////////////////////////////////////////////////
+ 
   const handleSaveRecipe = async () => {
     if (!recipe) return;
     if (!token) {
@@ -173,9 +169,7 @@ const FileUpload = ({ onFileSelect, uploadedImage, onReset }) => {
     }
   };
 
-  //////////////////////////////////////////////////
-  // 🧠 SAFE RENDER HELPERS
-  //////////////////////////////////////////////////
+ 
 
   const renderIngredients = () => {
     if (!Array.isArray(recipe?.ingredients)) return null;

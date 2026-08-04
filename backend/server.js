@@ -26,9 +26,8 @@ app.use(express.json());
 
 const upload = multer({ storage: multer.memoryStorage() }); 
 
-// ================= LOGGER =================
+
 app.use((req, res, next) => {
-  // Hide the default log for this specific route so our YOLO output looks clean!
   if (!req.url.includes("detect-ingredients")) {
     console.log(`${req.method} ${req.url}`);
   }
@@ -68,7 +67,7 @@ const savedRecipeSchema = new mongoose.Schema(
     servings: { type: String, required: true },
     ingredients: { type: [mongoose.Schema.Types.Mixed], required: true },
     instructions: { type: [mongoose.Schema.Types.Mixed], required: true },
-    tips: { type: mongoose.Schema.Types.Mixed }, // Mixed type handles strings or objects
+    tips: { type: mongoose.Schema.Types.Mixed }, 
   },
   { timestamps: true }
 );
